@@ -1,9 +1,9 @@
 module github.com/gulfofmaine/erddap
 
-go 1.26.5
+go 1.27.3
 
 require (
-	github.com/grafana/grafana-plugin-sdk-go v0.302.0
+	github.com/grafana/grafana-plugin-sdk-go v0.303.0
 	github.com/magefile/mage v1.17.2
 )
 
@@ -78,7 +78,7 @@ require (
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
 	go.opentelemetry.io/proto/otlp v1.11.1 // indirect
 	golang.org/x/exp v0.0.0-20261014143641-f0251eb4aa3e // indirect
-	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
