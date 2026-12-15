@@ -8,6 +8,20 @@
     'helpers:pinGitHubActionDigests',
   ],
 
+  // .config/ is managed by Grafana's create-plugin tooling (updated via cp-update.yml), so
+  // never edit it. Setting ignorePaths replaces the preset's list, so its defaults are repeated.
+  ignorePaths: [
+    '.config/**',
+    '**/node_modules/**',
+    '**/bower_components/**',
+    '**/vendor/**',
+    '**/examples/**',
+    '**/__tests__/**',
+    '**/test/**',
+    '**/tests/**',
+    '**/__fixtures__/**',
+  ],
+
   // The pre-commit manager is disabled by default and must be opted into.
   'pre-commit': { enabled: true },
 
