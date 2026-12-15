@@ -1,0 +1,151 @@
+// Renovate configuration (Mend Renovate GitHub App)
+// Docs: https://docs.renovatebot.com/configuration-options/
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    // Pin GitHub Actions to full SHAs (keeps the `# vX.Y.Z` / `# name/vX.Y.Z` comment style)
+    'helpers:pinGitHubActionDigests',
+  ],
+
+  // .config/ is managed by Grafana's create-plugin tooling (updated via cp-update.yml), so
+  // never edit it. Setting ignorePaths replaces the preset's list, so its defaults are repeated.
+  ignorePaths: [
+    '.config/**',
+    '**/node_modules/**',
+    '**/bower_components/**',
+    '**/vendor/**',
+    '**/examples/**',
+    '**/__tests__/**',
+    '**/test/**',
+    '**/tests/**',
+    '**/__fixtures__/**',
+  ],
+
+  // The pre-commit manager is disabled by default and must be opted into.
+  'pre-commit': { enabled: true },
+
+  timezone: 'America/New_York',
+  schedule: ['before 6am on monday'],
+  prConcurrentLimit: 5,
+  labels: ['dependencies'],
+
+  // Dependabot-style "chore(deps): ..." commit messages / PR titles.
+  semanticCommits: 'enabled',
+  semanticCommitType: 'chore',
+  semanticCommitScope: 'deps',
+
+  // 7-day cooldown against supply chain attacks (Dependabot `cooldown.default-days: 7`).
+  minimumReleaseAge: '7 days',
+  // Hold (rather than open) PRs for versions still inside the cooldown.
+  internalChecksFilter: 'strict',
+
+  postUpdateOptions: ['gomodTidy'],
+
+  // Weekly Dependabot-free refresh of lock files. npm gets `--before` from minimumReleaseAge
+  // (https://docs.renovatebot.com/key-concepts/minimum-release-age/); mise.lock is refreshed
+  // with `mise lock --bump`. Monthly to keep noise low.
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['before 6am on the first day of the month'],
+  },
+
+  packageRules: [
+    // The preset above sets fix(deps) for production deps; we want chore for everything.
+    {
+      matchPackageNames: ['*'],
+      semanticCommitType: 'chore',
+    },
+
+    // ---------------------------------------------------------------- npm
+    {
+      // Dependabot's default for npm is to bump the range in package.json.
+      matchManagers: ['npm'],
+      rangeStrategy: 'bump',
+    },
+    {
+      // Do not propose changes to engines.node (the minimum supported Node version is a decision, not an update).
+      matchManagers: ['npm'],
+      matchDepTypes: ['engines'],
+      enabled: false,
+    },
+    {
+      // Excluded from the cooldown to prevent false positives with canary e2e tests.
+      matchPackageNames: ['@grafana/plugin-e2e'],
+      minimumReleaseAge: null,
+    },
+    {
+      groupName: 'unit-test',
+      matchManagers: ['npm'],
+      matchPackageNames: ['@testing-library/*', 'jest*', '@types/jest'],
+    },
+    {
+      // Production @grafana/* deps, minor/patch only (majors get their own PR).
+      groupName: 'grafana',
+      matchManagers: ['npm'],
+      matchPackageNames: ['@grafana/*'],
+      matchDepTypes: ['dependencies'],
+      matchUpdateTypes: ['minor', 'patch'],
+    },
+    {
+      groupName: 'eslint',
+      matchManagers: ['npm'],
+      matchPackageNames: ['@grafana/eslint-config', 'eslint*', '@typescript-eslint/*', '@stylistic/*'],
+    },
+    {
+      // TEMPORARY: eslint-plugin-react 7.37.x only supports eslint <=9, so an eslint 10 PR cannot pass.
+      // Remove once eslint-plugin-react (and the rest of the eslint group) supports eslint 10.
+      matchManagers: ['npm'],
+      matchPackageNames: ['eslint', '@eslint/js'],
+      allowedVersions: '<10',
+    },
+    {
+      groupName: 'react',
+      matchManagers: ['npm'],
+      matchPackageNames: ['react', 'react-dom', '@types/react', '@types/react-dom'],
+      matchUpdateTypes: ['minor', 'patch'],
+    },
+
+    // ----------------------------------------------------- github-actions
+    {
+      matchManagers: ['github-actions'],
+      semanticCommitScope: 'ci',
+    },
+
+    // ----------------------------------------------------- gomod + mise
+    {
+      // Like Dependabot's `allow`, only grafana-plugin-sdk-go is updated from go.mod.
+      matchManagers: ['gomod'],
+      enabled: false,
+    },
+    {
+      matchManagers: ['gomod'],
+      matchPackageNames: ['github.com/grafana/grafana-plugin-sdk-go'],
+      enabled: true,
+    },
+    {
+      // ONE PR for: SDK bump (go.mod/go.sum, incl. any `go` directive raised by `go get`),
+      // the Go toolchain pin in mise.toml, golangci-lint, and the matching mise.lock refresh.
+      // matchDepNames are used since the same tool has different package names per datasource.
+      groupName: 'go toolchain and sdk',
+      groupSlug: 'go-toolchain',
+      matchManagers: ['gomod', 'mise'],
+      matchDepNames: ['github.com/grafana/grafana-plugin-sdk-go', 'go', 'golangci-lint'],
+    },
+
+    {
+      // ONE PR for Node: .nvmrc (read by CI), the node pin in mise.toml, and mise.lock.
+      // Updating .nvmrc alone would leave mise.lock stale and break `mise install --locked`.
+      groupName: 'node',
+      matchManagers: ['nvm', 'mise'],
+      matchDepNames: ['node'],
+    },
+
+    // ------------------------------------------------------- pre-commit
+    {
+      groupName: 'pre-commit',
+      matchManagers: ['pre-commit'],
+      schedule: ['before 6am on the first day of the month'],
+    },
+  ],
+}
