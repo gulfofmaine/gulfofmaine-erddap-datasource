@@ -1,9 +1,13 @@
 [tools]
-# go and node versions come from go.mod and .nvmrc (see idiomatic_version_file_enable_tools)
+# go and node are pinned here (not read from go.mod / .nvmrc) so Renovate's mise manager
+# can bump them together with go.mod / .nvmrc and refresh mise.lock in the same PR.
+# See the grouping rules in .github/renovate.json5.
+# Keep go >= the `go` directive in go.mod, and node matching .nvmrc (CI reads .nvmrc).
+go = "1.27.3"
+node = "22"
 mage = "latest"
 golangci-lint = "latest"
 prek = "latest"
 
 [settings]
 lockfile = true
-idiomatic_version_file_enable_tools = ["go", "node"]
