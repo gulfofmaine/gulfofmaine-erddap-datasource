@@ -3,7 +3,7 @@
 # can bump them together with go.mod / .nvmrc and refresh mise.lock in the same PR.
 # See the grouping rules in .github/renovate.json5.
 # Keep go >= the `go` directive in go.mod, and node matching .nvmrc (CI reads .nvmrc).
-go = "1.27.3"
+go = "1.27.5"
 node = "22"
 mage = "latest"
 golangci-lint = "latest"
