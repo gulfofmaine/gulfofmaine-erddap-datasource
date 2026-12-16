@@ -2,9 +2,11 @@
 # go and node are pinned here (not read from go.mod / .nvmrc) so Renovate's mise manager
 # can bump them together with go.mod / .nvmrc and refresh mise.lock in the same PR.
 # See the grouping rules in .github/renovate.json5.
-# Keep go >= the `go` directive in go.mod, and node matching .nvmrc (CI reads .nvmrc).
+# Use full versions: with mise.lock present, Renovate treats a partial version like "26"
+# as a lockfile-only selector and never bumps it to a new major.
+# Keep go >= the `go` directive in go.mod, and node's major matching .nvmrc (CI reads .nvmrc).
 go = "1.27.5"
-node = "22"
+node = "26.15.0"
 mage = "latest"
 golangci-lint = "latest"
 prek = "latest"

@@ -136,6 +136,8 @@
     {
       // ONE PR for Node: .nvmrc (read by CI), the node pin in mise.toml, and mise.lock.
       // Updating .nvmrc alone would leave mise.lock stale and break `mise install --locked`.
+      // mise.toml must pin a full version (e.g. "26.15.0"): with mise.lock present, Renovate
+      // treats a partial one (e.g. "26") as lockfile-only and never bumps its major.
       groupName: 'node',
       matchManagers: ['nvm', 'mise'],
       matchDepNames: ['node'],
