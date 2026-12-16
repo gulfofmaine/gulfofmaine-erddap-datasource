@@ -80,5 +80,5 @@
   "overrides": {
     "basic-ftp": "^6.2.5"
   },
-  "packageManager": "npm@11.16.0"
+  "packageManager": "npm@12.2.3"
 }
